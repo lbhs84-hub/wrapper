@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>DVD-Cover Wrapper – Optionen und Protokoll</title>
+<style>body{font:13px/1.45 Consolas,monospace;margin:16px;background:#fff;color:#111}h1{font:600 16px system-ui}pre{white-space:pre-wrap}
+label{font:14px system-ui}input{width:4em;font:inherit}input.cb{width:auto}
+@media (prefers-color-scheme:dark){body{background:#1e1e1e;color:#ddd}input{background:#2a2a2a;color:#ddd;border:1px solid #555}}</style></head>
+<body><h1>Einstellungen</h1>
+<p><label>Gleichzeitige Downloads auf lpsg.com (1–6, Standard 4): <input id="par" type="number" min="1" max="6" value="4"></label> <span id="saved"></span></p>
+<h1>Bildbetrachter (Live-Download)</h1>
+<p><label><input id="bbAktiv" type="checkbox" checked class="cb"> Fertige Downloads an den Bildbetrachter melden (live anzeigen und KI-taggen)</label></p>
+<p><label><input id="bbOeffnen" type="checkbox" checked class="cb"> Beim Start eines Downloads den Bildbetrachter öffnen</label></p>
+<p><label>Port des Bildbetrachter-Servers (Standard 8765): <input id="bbPort" type="number" min="1024" max="65535" value="8765" style="width:6em"></label>
+<span id="bbStatus"></span></p>
+<h1>Protokoll des letzten Laufs</h1><pre id="log">(leer)</pre>
+<script src="log.js"></script></body></html>

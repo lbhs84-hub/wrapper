@@ -1,0 +1,84 @@
+{
+  "manifest_version": 3,
+  "name": "DVD-Cover Wrapper",
+  "version": "2.13.0",
+  "description": "Speichert DVD-Cover (Front/Back) von adultempire.com, gaydvdempire.com und adultdvdempire.com, Bilder/Anhänge von lpsg.com sowie Galerien von allcumshotpics.com in voller Größe. Übergibt Downloads live an den Bildbetrachter.",
+  "permissions": [
+    "contextMenus",
+    "downloads",
+    "scripting",
+    "notifications",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://adultempire.com/*",
+    "*://*.adultempire.com/*",
+    "*://gaydvdempire.com/*",
+    "*://*.gaydvdempire.com/*",
+    "*://adultdvdempire.com/*",
+    "*://*.adultdvdempire.com/*",
+    "*://lpsg.com/*",
+    "*://*.lpsg.com/*",
+    "*://allcumshotpics.com/*",
+    "*://*.allcumshotpics.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://adultempire.com/*",
+        "*://*.adultempire.com/*",
+        "*://gaydvdempire.com/*",
+        "*://*.gaydvdempire.com/*",
+        "*://adultdvdempire.com/*",
+        "*://*.adultdvdempire.com/*"
+      ],
+      "js": [
+        "parse.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://lpsg.com/*",
+        "*://*.lpsg.com/*"
+      ],
+      "js": [
+        "lpsg.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://allcumshotpics.com/*",
+        "*://*.allcumshotpics.com/*"
+      ],
+      "js": [
+        "acp.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "DVD-Cover Wrapper – Klick: alle Seiten dieser Übersicht / dieses Threads / dieser Galerien speichern",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "log.html"
+}

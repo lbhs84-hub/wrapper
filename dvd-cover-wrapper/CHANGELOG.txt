@@ -1,0 +1,118 @@
+CHANGELOG
+=========
+Neueste Version oben. Die Versionsnummer steht auch im Namen der Zip-Datei.
+
+
+Bildbetrachter + KI-Tagger (ki-tagger-vX.Y.zip)
+-----------------------------------------------
+
+5.5  13.12.2026
+  - Auswahl für Upload: "⇪ Für Upload" in der Auswahlleiste oder Taste U
+    kopiert die ausgewählten Bilder unverändert nach <Hauptordner>/Upload.
+    Auf der Zielseite den Ordner öffnen und mit Strg+A alle wählen.
+  - Originale bleiben unberührt. Gleiche Dateinamen aus verschiedenen
+    Unterordnern bekommen eine Nummer ("bild (2).jpg").
+  - Haken "Vorher die Dateien der letzten Upload-Kopie löschen" (Standard an):
+    löscht nur, was der Betrachter selbst dorthin kopiert hat.
+  - Ordner "Upload" wird im Betrachter nicht angezeigt und vom KI-Tagger,
+    Live-Tagging und Live-Ordner übersprungen (wie "Aussortiert").
+  - Ordner nur zum Ansehen geladen: Zielordner wird abgefragt.
+
+5.4  11.12.2026
+  - Ähnliche Bilder anhand mehrerer Beispiele: 2 oder mehr Bilder auswählen,
+    "≈ Ähnliche suchen" (Auswahlleiste) oder Taste M. Treffer werden nach
+    Ähnlichkeit zu den Beispielen sortiert, die Beispiele stehen vorn.
+  - Umschalter "ähnlich zu allen Beispielen" (Schwerpunkt der KI-Merkmale)
+    / "ähnlich zu mindestens einem" (bester Einzelwert), wird gemerkt.
+  - Verfeinern: Auswahl bleibt bestehen; gute Treffer dazu auswählen,
+    unpassende Beispiele abwählen und erneut suchen.
+  - Ohne KI-Merkmale (tags.ki.clip.json) wird ersatzweise nach Bildaufbau
+    verglichen.
+
+5.3  05.12.2026
+  - KI-Tagger prüft vor jedem Lauf, ob Unterordner eigene KI-Dateien haben
+    (z. B. früher separat getaggt), und übernimmt deren Einträge mit
+    angepassten Pfaden in die Stammdateien des Hauptordners. Gilt jetzt auch
+    für Live-Tagging und Live-Ordner (vorher nur beim normalen Lauf).
+  - Vorhandene Einträge der Stammdatei werden nie überschrieben; übernommene
+    Bilder werden nicht neu getaggt, ihre Vorschläge sind sofort sichtbar.
+  - Log je Unterordner: übernommen / schon vorhanden / andere Modellversion /
+    ohne Rohwerte, dazu eine Gesamtsumme.
+  - Unterordner "Aussortiert" wird dabei nicht mehr angefasst (seine Dateien
+    wurden vorher umbenannt, obwohl der Tagger ihn überspringt).
+
+5.2  03.12.2026
+  - Live-Ordner: Knopf "● Live-Ordner" überwacht einen beliebigen Ordner
+    ohne Download und ohne Erweiterung. Jedes neue Bild darin (egal woher)
+    erscheint im Betrachter und wird gleich getaggt.
+  - Server: /api/live/ordner, Ordner-Überwachung (Dateien gelten als fertig,
+    wenn sie zwei Durchläufe lang unverändert sind).
+
+5.1  03.12.2026
+  - Live-Download: KI-Tagging in der Live-Leiste abschaltbar ("KI aus" /
+    "KI an"). Mit "KI aus" erscheinen neue Downloads weiter live, werden aber
+    nicht getaggt. "KI an" holt die Bilder der laufenden Sitzung nach. Die
+    Einstellung bleibt gemerkt (live.json).
+  - Versionsnummer eingeführt: im Zip-Namen, in LIESMICH.txt, im Betrachter
+    neben dem Titel und im Server-Fenster.
+  - CHANGELOG.txt liegt jeder Lieferung bei.
+
+5.0  30.11.2026
+  - Live-Download mit der Erweiterung DVD-Cover Wrapper 2.12: Betrachter
+    öffnet sich beim Download, neue Bilder erscheinen sofort (grüne Leiste
+    "Live-Download").
+  - Live-KI-Tagging: ki_tagger.py --live, Modelle bleiben geladen, sichere
+    Vorschläge werden automatisch übernommen.
+  - Server: Schnittstelle /api/live/…, Autostart ohne Fenster
+    (autostart_einrichten.bat, autostart_entfernen.bat,
+    bildbetrachter_hintergrund.vbs).
+
+Vor der Nummerierung:
+  28.11.2026  Duplikate, Mehrfachauswahl, Aussortieren, Alben, Drehen,
+              Videos, Vergleichen, Statistik, ähnliche Bilder, KI-Suche.
+  27.11.2026  Ordner zusammenführen, verschobene/umbenannte Bilder erkennen.
+  26.11.2026  Knopf "✦ KI-Tagging" über den lokalen Server
+              (bildbetrachter_starten.bat); Tagger swinv2 + idol-swinv2,
+              NudeNet, CLIP, Explizitheitsstufen.
+  davor       Offline-Bildbetrachter (index.html): Thumbnails, Großansicht,
+              Diashow, Sterne, Hashtags (tags.json), KI-Vorschläge,
+              Seitenleiste "Info".
+
+
+Erweiterung DVD-Cover Wrapper (dvd-cover-wrapper-vX.Y.zip)
+----------------------------------------------------------
+
+2.13  17.12.2026
+  - allcumshotpics.com ergänzt (acp.js):
+    Galerie öffnen + Klick aufs Symbol = alle Bilder der Galerie in voller
+    Größe; Rechtsklick auf ein Bild = nur dieses Bild; Rechtsklick auf eine
+    Kachel in einer Übersicht = ganze Galerie dahinter.
+  - Übersicht (Kategorie, Darsteller, Suche, Studio) + Klick aufs Symbol:
+    Seite wird bis zum Ende gescrollt (lädt alle Kacheln nach), danach jede
+    Galerie in einen eigenen Ordner. Klick während des Scrollens stoppt das
+    Nachladen, Klick während des Downloads bricht ab.
+  - Ablage: Downloads\AllCumshotPics\<Galerietitel> [<Nummer>]\, Original-
+    Dateinamen. Vorhandene Bilder werden übersprungen.
+  - Live-Anzeige im Bildbetrachter auch für den Ordner AllCumshotPics.
+  - Neue Berechtigung für allcumshotpics.com (Erweiterung muss in
+    brave://extensions neu geladen werden).
+
+2.12  30.11.2026
+  - Übergabe an den Bildbetrachter: Betrachter öffnet sich beim Start eines
+    Downloads, jede fertige Datei wird zum Anzeigen und KI-Taggen gemeldet
+    (betrachter.js).
+  - Neue Berechtigung für http://127.0.0.1 und localhost.
+  - Optionen: Meldung an den Betrachter ein/aus, Betrachter öffnen ein/aus,
+    Port.
+
+2.11
+  - lpsg.com: Thread-Lauf bricht nicht mehr nach einer Seite ab
+    (Seitenerkennung, Wiederholung, Tab-Fallback, Fortsetzen nach
+    Unterbrechung); hängende Verbindungen blockieren nichts mehr.
+
+2.10
+  - lpsg.com: kurze Zeitlimits, hängende Downloads werden übersprungen,
+    einstellbare Parallelität, Seiten werden vorausgeladen.
+
+2.9
+  - lpsg.com ergänzt (lpsg.js).

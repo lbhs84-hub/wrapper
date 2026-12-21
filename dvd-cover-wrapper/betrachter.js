@@ -3,7 +3,7 @@
 // bildbetrachter_starten.bat). Jede fertige Datei wird dem Betrachter-Server gemeldet: Er zeigt sie
 // sofort an und lässt sie vom KI-Tagger taggen.
 
-const BB_ORDNER = ["DVD-Cover", "LPSG", "AllCumshotPics"];          // Hauptordner im Download-Ordner = Ordner im Betrachter
+const BB_ORDNER = ["DVD-Cover", "LPSG", "AllCumshotPics", "JuicyGay"];          // Hauptordner im Download-Ordner = Ordner im Betrachter
 const BB = { ids: new Map(), aus: 0, gemeldet: false };
 
 async function bbEinst() {

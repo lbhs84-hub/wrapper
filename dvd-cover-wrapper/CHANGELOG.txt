@@ -82,6 +82,24 @@ Vor der Nummerierung:
 Erweiterung DVD-Cover Wrapper (dvd-cover-wrapper-vX.Y.zip)
 ----------------------------------------------------------
 
+2.14  21.12.2026
+  - juicygay.com ergänzt (jg.js):
+    Galerie öffnen + Klick aufs Symbol = alle Bilder der Galerie in voller
+    Größe; Rechtsklick auf ein Bild = nur dieses Bild; Rechtsklick auf eine
+    Kachel in einer Übersicht = ganze Galerie dahinter (Kacheln auf fremde
+    Seiten werden ignoriert).
+  - Startseite, "last added", Kategorie + Klick aufs Symbol bzw. Rechtsklick
+    auf freie Fläche: alle Galerien der Seite.
+  - Archiv (/archives/<N>/) + Klick aufs Symbol: alle Archivseiten ab N bis
+    zum Ende, Fortsetzen nach Abbruch.
+  - Ablage: Downloads\JuicyGay\<Galerietitel> [<Nummer>]\, Original-
+    Dateinamen. Vorhandene Bilder werden übersprungen.
+  - Live-Anzeige im Bildbetrachter auch für den Ordner JuicyGay.
+  - Dateinamen werden wieder nach Byte-Länge gekürzt (Linux-Grenze 255 Byte),
+    Anleitung wieder mit Ubuntu-Abschnitt.
+  - Neue Berechtigung für juicygay.com (Erweiterung muss in
+    brave://extensions neu geladen werden).
+
 2.13  17.12.2026
   - allcumshotpics.com ergänzt (acp.js):
     Galerie öffnen + Klick aufs Symbol = alle Bilder der Galerie in voller

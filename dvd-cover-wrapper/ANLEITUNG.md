@@ -1,4 +1,4 @@
-# DVD-Cover Wrapper – Brave
+# DVD-Cover Wrapper – Brave (Windows und Ubuntu/Linux)
 
 ## Installation
 1. Ordner `dvd-cover-wrapper` entpacken (z. B. nach `C:\Tools\dvd-cover-wrapper`). Der Ordner muss dauerhaft liegen bleiben.
@@ -6,6 +6,31 @@
 3. Oben rechts **Entwicklermodus** einschalten.
 4. **Entpackte Erweiterung laden** klicken und den Ordner wählen, in dem `manifest.json` liegt.
 5. Optional: Brave-Einstellung „Vor dem Herunterladen nach dem Speicherort fragen“ (`brave://settings/downloads`) aus, sonst erscheint bei jedem Bild ein Dialog.
+
+## Ubuntu / Linux
+Die Erweiterung ist reines JavaScript und läuft unter Linux ohne Zusatzmodule. Es gibt nichts zu kompilieren oder zu installieren außer Brave selbst.
+
+Brave installieren (offizielle Paketquelle, empfohlen):
+```
+sudo apt install curl
+sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+sudo apt update
+sudo apt install brave-browser
+```
+Alternativ: `curl -fsS https://dl.brave.com/install.sh | sh` (macht dasselbe).
+
+Entpacken im Terminal: `mkdir -p ~/Programme && unzip dvd-cover-wrapper.zip -d ~/Programme/`
+
+Hinweise für Linux:
+- **Snap-Version von Brave** (aus dem Ubuntu-Software-Center): Der Erweiterungsordner muss im eigenen Home-Verzeichnis liegen und darf nicht in einem versteckten Ordner (`~/.irgendwas`) oder unter `/opt`, `/media`, `/mnt` stehen, sonst kann Brave ihn nicht laden. Die `.deb`-Version aus der Paketquelle oben hat diese Einschränkung nicht.
+- Gespeichert wird in den Download-Ordner von Brave, normalerweise `~/Downloads/DVD-Cover/…`, `~/Downloads/LPSG/…`, `~/Downloads/AllCumshotPics/…` bzw. `~/Downloads/JuicyGay/…`. Pfade in dieser Anleitung mit `\` gelten unter Linux mit `/`.
+- Dateinamen werden auf 200 Byte gekürzt (Linux erlaubt 255 Byte je Dateiname; Umlaute und Sonderzeichen zählen doppelt bis vierfach). Die ID am Ende (Anhang-ID bzw. Galerienummer) bleibt erhalten.
+- Linux unterscheidet Groß-/Kleinschreibung: zwei Titel, die sich nur darin unterscheiden, ergeben zwei Dateien (unter Windows wird überschrieben).
+- Meldungen erscheinen als normale Desktop-Benachrichtigung (GNOME/KDE). Erscheint keine, in den Ubuntu-Einstellungen → Benachrichtigungen → Brave erlauben.
+- Bereits auf Windows gespeicherte Dateien kennt Brave unter Linux nicht. „Überspringen, was schon da ist“ gilt nur für Dateien, die Brave auf diesem Rechner selbst heruntergeladen hat.
+
+- Der **Bildbetrachter** (`ki-tagger`, `.bat`-Dateien) ist für Windows gebaut. Läuft er nicht, lädt die Erweiterung ganz normal herunter (einmalige Meldung). Die Meldung lässt sich unter **Erweiterungsoptionen** abschalten.
 
 ## Nutzung (adultempire.com, gaydvdempire.com, adultdvdempire.com)
 - **Rechtsklick auf ein Cover/eine Kachel** → **DVD-Cover speichern (Front + Back)**: speichert diesen einen Film.
@@ -64,11 +89,22 @@ Für Anhänge, die nur angemeldet sichtbar sind, muss man in Brave auf lpsg.com 
 Gespeichert wird nach `Downloads\AllCumshotPics\<Galerietitel> [<Nummer>]\<Originaldateiname>.jpg`.
 Parallelität, Zeitlimits und Fehlerpausen wie bei lpsg.com (Einstellung unter **Erweiterungsoptionen** gilt für beide). Der Tab muss auf allcumshotpics.com offen bleiben, darf aber im Hintergrund liegen.
 
+## Nutzung juicygay.com (Galerien)
+- **Galerie öffnen** (`…/pics/<nummer>/<titel>.html`) und **aufs Erweiterungs-Symbol klicken** oder **Rechtsklick auf eine freie Stelle** → **Alle Bilder dieser Galerie … speichern**: alle Bilder der Galerie in voller Größe (die Adresse, auf die jedes Vorschaubild verlinkt).
+- **Rechtsklick auf ein Bild in der Galerie** → **Bild in voller Größe speichern**: nur dieses Bild.
+- **Rechtsklick auf eine Kachel in einer Übersicht** (Startseite, „last added“, Archiv, Kategorie) → gleicher Menüpunkt: speichert die ganze Galerie hinter der Kachel, ohne sie zu öffnen. Kacheln, die auf fremde Seiten führen, werden nicht gespeichert (Meldung).
+- **Rechtsklick auf eine freie Stelle einer Übersicht** oder **Klick aufs Symbol** auf Startseite, „last added“ oder einer Kategorie: alle Galerien dieser Seite, jede in einen eigenen Ordner.
+- **Archiv** (`…/archives/<N>/`) öffnen und **aufs Symbol klicken**: alle Archivseiten ab der geöffneten Seite bis zum Ende (das Menü zeigt nur 1–19, das Archiv reicht aber weiter, Stand 12/2026 bis etwa Seite 167). Wird der Lauf abgebrochen, setzt der nächste Klick auf derselben Startseite dort fort. Ein Klick während des Laufs bricht ab.
+- Bereits gespeicherte Bilder werden übersprungen. Ein erneuter Lauf lädt also nur Fehlendes nach.
+
+Gespeichert wird nach `Downloads\JuicyGay\<Galerietitel> [<Nummer>]\01.jpg, 02.jpg …` (Originaldateinamen).
+Parallelität, Zeitlimits und Fehlerpausen wie bei lpsg.com (Einstellung unter **Erweiterungsoptionen** gilt für alle). Der Tab muss auf juicygay.com offen bleiben, darf aber im Hintergrund liegen.
+
 ## Bildbetrachter: Live-Anzeige und KI-Tagging
 Ab 2.12 arbeitet die Erweiterung mit dem Bildbetrachter (Ordner `ki-tagger`, `bildbetrachter_starten.bat` bzw. Autostart über `autostart_einrichten.bat`) zusammen:
 - Beim Start eines Downloads (Klick aufs Symbol, Rechtsklick „… aller Filme dieser Seite“ / „Alle Bilder dieser Seite“) öffnet sich der Betrachter unter `http://127.0.0.1:8765/` (ein offener Betrachter-Tab wird nach vorn geholt).
 - Jede fertige Datei der Erweiterung wird dem Betrachter-Server gemeldet: Der Betrachter zeigt sie sofort an, der KI-Tagger taggt sie gleich. Einzel-Downloads per Rechtsklick werden ebenfalls gemeldet, öffnen den Betrachter aber nicht.
-- Angezeigt wird der Hauptordner `Downloads\LPSG`, `Downloads\DVD-Cover` bzw. `Downloads\AllCumshotPics`.
+- Angezeigt wird der Hauptordner `Downloads\LPSG`, `Downloads\DVD-Cover`, `Downloads\AllCumshotPics` bzw. `Downloads\JuicyGay`.
 - Läuft der Server nicht, wird ganz normal heruntergeladen (einmalige Meldung).
 - Einstellungen unter **Erweiterungsoptionen**: Meldung an den Betrachter ein/aus, Betrachter beim Start öffnen ein/aus, Port (Standard 8765). Dort steht auch, ob der Server erreichbar ist.
 - Details: `LIESMICH.txt` im Ordner `ki-tagger`, Abschnitt 10.
@@ -86,7 +122,8 @@ Gilt nur für baugleiche Empire-Shops. Domain (ohne `www.`) an drei Stellen erg�
 3. Danach in `brave://extensions` neu laden.
 
 ## Version
-Alle Änderungen je Version stehen auch in `CHANGELOG.txt`. Die Versionsnummer steht im Namen der Zip-Datei (`dvd-cover-wrapper-v2.13.zip`).
+Alle Änderungen je Version stehen auch in `CHANGELOG.txt`. Die Versionsnummer steht im Namen der Zip-Datei (`dvd-cover-wrapper-v2.14.zip`).
+2.14: juicygay.com ergänzt (`jg.js`): ganze Galerie, einzelnes Bild, Galerie hinter einer Kachel, alle Galerien einer Übersicht, ganzes Archiv ab der geöffneten Seite mit Fortsetzen. Dateinamen wieder Linux-tauglich (Kürzung nach Byte-Länge). Neue Berechtigung für juicygay.com.
 2.13: allcumshotpics.com ergänzt (`acp.js`): ganze Galerie, einzelnes Bild, Galerie hinter einer Kachel, alle Galerien einer Übersicht inkl. automatischem Nachladen. Neue Berechtigung für allcumshotpics.com.
 2.12: Übergabe an den Bildbetrachter (Live-Anzeige und KI-Tagging neuer Downloads, `betrachter.js`), neue Berechtigung für `http://127.0.0.1`/`localhost`, Optionen dafür. Vorversion 2.11 bitte selbst als `dvd-cover-wrapper-archiv/dvd-cover-wrapper-2.11.zip` sichern.
 2.11: lpsg.com – Thread-Lauf bricht nicht mehr nach einer Seite ab (Seitenerkennung, Wiederholung, Tab-Fallback, Fortsetzen nach Unterbrechung); Bilder werden abbrechbar geladen, hängende Verbindungen blockieren nichts mehr. Vorversion in `dvd-cover-wrapper-archiv/dvd-cover-wrapper-2.10.zip`.

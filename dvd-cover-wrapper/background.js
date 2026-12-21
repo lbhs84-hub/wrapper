@@ -1,5 +1,5 @@
 // DVD-Cover Wrapper – Background Service Worker
-importScripts("parse.js", "lpsg.js", "acp.js", "betrachter.js");
+importScripts("parse.js", "lpsg.js", "acp.js", "jg.js", "betrachter.js");
 
 const DOC_PATTERNS = AEParse.SITES.flatMap((d) => [`*://${d}/*`, `*://*.${d}/*`]);
 const CTX = ["page", "image", "link"];
@@ -11,6 +11,9 @@ const LP_MENU_PAGE = "lp-page";
 const AC_PATTERNS = ACP.DOMAINS.flatMap((d) => [`*://${d}/*`, `*://*.${d}/*`]);
 const AC_MENU = "ac-image";
 const AC_MENU_PAGE = "ac-page";
+const JG_PATTERNS = JGP.DOMAINS.flatMap((d) => [`*://${d}/*`, `*://*.${d}/*`]);
+const JG_MENU = "jg-image";
+const JG_MENU_PAGE = "jg-page";
 
 async function createMenus() {
   await chrome.contextMenus.removeAll();
@@ -25,6 +28,9 @@ async function createMenus() {
   // allcumshotpics.com: Bild bzw. Galerie hinter der Kachel / alle Galerien der Seite
   chrome.contextMenus.create({ id: AC_MENU, title: "Bild in voller Größe speichern (auf einer Kachel: ganze Galerie)", contexts: ["image", "link"], documentUrlPatterns: AC_PATTERNS });
   chrome.contextMenus.create({ id: AC_MENU_PAGE, title: "Alle Bilder dieser Galerie bzw. aller angezeigten Galerien speichern (alles inkl. Nachladen: Klick aufs Symbol)", contexts: ["page"], documentUrlPatterns: AC_PATTERNS });
+  // juicygay.com: Bild bzw. Galerie hinter der Kachel / alle Galerien der Seite
+  chrome.contextMenus.create({ id: JG_MENU, title: "Bild in voller Größe speichern (auf einer Kachel: ganze Galerie)", contexts: ["image", "link"], documentUrlPatterns: JG_PATTERNS });
+  chrome.contextMenus.create({ id: JG_MENU_PAGE, title: "Alle Bilder dieser Galerie bzw. aller Galerien dieser Seite speichern (ganzes Archiv: Klick aufs Symbol)", contexts: ["page"], documentUrlPatterns: JG_PATTERNS });
 }
 chrome.runtime.onInstalled.addListener(createMenus);
 chrome.runtime.onStartup.addListener(createMenus);
@@ -36,6 +42,8 @@ async function handleClick(info, tab) {
   if (info.menuItemId === LP_MENU_PAGE) return lpHandlePage(info, tab);
   if (info.menuItemId === AC_MENU) return acHandleImage(info, tab);
   if (info.menuItemId === AC_MENU_PAGE) return acHandlePage(info, tab, false);
+  if (info.menuItemId === JG_MENU) return jgHandleImage(info, tab);
+  if (info.menuItemId === JG_MENU_PAGE) return jgHandlePage(info, tab, false);
   if (info.menuItemId === MENU_PAGE) return handlePage(info, tab);
   if (info.menuItemId !== MENU) return;
   try {
@@ -112,13 +120,17 @@ chrome.action.onClicked.addListener(async (tab) => {
     await acHandlePage({ frameId: 0 }, tab, true);
     return;
   }
+  if (JGP.isJg(tab.url || "")) {
+    await jgHandlePage({ frameId: 0 }, tab, true);
+    return;
+  }
   if (LPSG.isLpsg(tab.url || "")) {
     if (!LPSG.threadInfo(tab.url)) { notify("Bitte einen Thread auf lpsg.com öffnen (Adresse …/threads/…). Für einzelne Seiten: Rechtsklick → Alle Bilder dieser Seite speichern."); return; }
     bbStart("LPSG", tab);
     await lpHandleThread(tab);
     return;
   }
-  if (!AEParse.siteOf(tab.url || "")) { notify("Bitte zuerst eine Kategorie-/Übersichtsseite einer unterstützten Seite öffnen (" + [...AEParse.SITES, ...LPSG.DOMAINS, ...ACP.DOMAINS].join(", ") + ")."); return; }
+  if (!AEParse.siteOf(tab.url || "")) { notify("Bitte zuerst eine Kategorie-/Übersichtsseite einer unterstützten Seite öffnen (" + [...AEParse.SITES, ...LPSG.DOMAINS, ...ACP.DOMAINS, ...JGP.DOMAINS].join(", ") + ")."); return; }
   if (AEParse.productId(tab.url)) { notify("Das ist eine Filmseite. Bitte eine Kategorie-/Übersichtsseite öffnen."); return; }
   bbStart("DVD-Cover", tab);
   await handleAllPages(tab);
@@ -447,8 +459,24 @@ async function download(img, title, side, folder = "DVD-Cover") {
   bbMerke(id, filename);
 }
 
+// Dateinamen für Windows UND Linux gültig machen. Linux erlaubt höchstens 255 BYTE je Dateiname – Umlaute,
+// Emojis oder asiatische Titel belegen 2–4 Byte pro Zeichen. Darum wird nach Bytes gekürzt; eine angehängte
+// ID ("_12345" bzw. " [12345]") bleibt beim Kürzen erhalten.
+const NAME_MAX_BYTES = 200;
+const utf8Len = (s) => new TextEncoder().encode(s).length;
+function cutBytes(s, max) {
+  let out = "";
+  for (const ch of s) { if (utf8Len(out + ch) > max) break; out += ch; }
+  return out;
+}
 function sanitize(name) {
-  return (name || "Cover").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "").slice(0, 150) || "Cover";
+  let s = String(name || "Cover").normalize("NFC")
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").replace(/^[ .\-]+|[ .]+$/g, "");
+  if (utf8Len(s) > NAME_MAX_BYTES) {
+    const tail = (s.match(/_[A-Za-z0-9]{1,24}$|\s\[\d+\]$/) || [""])[0];
+    s = cutBytes(s.slice(0, s.length - tail.length), NAME_MAX_BYTES - utf8Len(tail)).replace(/[ .]+$/, "") + tail;
+  }
+  return s || "Cover";
 }
 
 function notify(message) {
@@ -835,53 +863,142 @@ async function acHandlePage(info, tab, scrollAll) {
 }
 
 // Galerien nacheinander auslesen (im Voraus), Bilder parallel laden. Vorhandene Dateien werden übersprungen.
-async function acRun(tab, target, galleries, label) {
+// galleries: Liste oder async Generator (juicygay-Archiv: Seiten werden erst beim Abarbeiten geladen).
+// cfg: Seite (Standard allcumshotpics.com) – Hauptordner, Ordnername je Galerie, Ladefunktion im Tab.
+const AC_CFG = { name: "AllCumshotPics", site: "allcumshotpics", folder: (t, id) => acFolder(t, id), fetchFn: "__acFetchGallery" };
+async function acRun(tab, target, galleries, label, cfg = AC_CFG) {
   if (batch) { notify("Es läuft bereits ein Stapel-Download."); return; }
-  bbStart("AllCumshotPics", tab);
+  bbStart(cfg.name, tab);
   batch = newBatch();
-  batch.maxPage = galleries.length;
+  const total = Array.isArray(galleries) ? galleries.length : 0;
+  batch.maxPage = total;
   batch.unit = "Galerie";
   await clearLog();
   const par = await lpParallel();
   const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20000);
-  log(`Start (allcumshotpics): ${tab.url} – ${galleries.length} Galerie(n), ${par} Downloads gleichzeitig`);
-  notify(galleries.length === 1
+  log(`Start (${cfg.site}): ${tab.url} – ${total ? total + " Galerie(n)" : label}, ${par} Downloads gleichzeitig`);
+  notify(total === 1
     ? `Galerie wird gespeichert (${par} Downloads gleichzeitig). Klick aufs Symbol bricht ab.`
-    : `${label}: ${galleries.length} Galerien werden gespeichert (${par} Downloads gleichzeitig). Der Tab muss offen bleiben. Klick aufs Symbol bricht ab.`);
+    : `${label}: ${total ? total + " Galerien werden" : "Galerien werden"} gespeichert (${par} Downloads gleichzeitig). Der Tab muss offen bleiben. Klick aufs Symbol bricht ab.`);
   const st = { queue: [], producing: true };
-  let emptyGalleries = 0;
+  let emptyGalleries = 0, i = 0;
   try {
     const producer = (async () => {
       try {
-        for (let i = 0; i < galleries.length && !batch.cancel; i++) {
-          const g = galleries[i];
+        for await (const g of galleries) {
+          if (batch.cancel) break;
+          i++;
           while (st.queue.length > Math.max(40, par * 10) && !batch.cancel) await sleep(300);
           let items = g.items, title = g.title;
           for (let attempt = 1; !items && attempt <= 3 && !batch.cancel; attempt++) {
-            const r = await withTimeout(run(target, "__acFetchGallery", { url: g.url }), 20000, "Galerie").catch((e) => ({ items: [], error: e.message }));
+            const r = await withTimeout(run(target, cfg.fetchFn, { url: g.url }), 20000, "Galerie").catch((e) => ({ items: [], error: e.message }));
             if (r.items.length) { items = r.items; title = r.title || title; break; }
             log(`Galerie ${g.id}, Versuch ${attempt}: ` + (r.status ? `HTTP ${r.status}` : r.error || "keine Bilder"));
             if (r.status === 404) break;
             await sleep(r.status === 429 ? 15000 : 2000);
           }
-          batch.page = i + 1; progress();
+          batch.page = i; progress();
           if (!items || !items.length) { emptyGalleries++; continue; }
-          const folder = acFolder(title, g.id);
-          log(`Galerie ${i + 1}/${galleries.length}: ${items.length} Bilder – ${title}`);
+          const folder = cfg.folder(title, g.id);
+          log(`Galerie ${i}${total ? "/" + total : ""}: ${items.length} Bilder – ${title}`);
           for (const c of items) st.queue.push({ ...c, folder });
         }
       } finally { st.producing = false; }
     })();
-    await lpRunQueue(st, "AllCumshotPics", true, par);
+    await lpRunQueue(st, cfg.name, true, par);
     await producer;
     const sum = lpSummary() + (emptyGalleries ? ` ${emptyGalleries} Galerie(n) ohne Bilder/nicht ladbar.` : "");
     log((batch.cancel ? "Vom Nutzer abgebrochen. " : "Fertig. ") + sum);
     notify((batch.cancel ? "Abgebrochen. Erneuter Klick aufs Symbol lädt nur Fehlendes. " : "Fertig. ") + sum);
+    return !batch.cancel;
   } catch (e) {
     log("Abbruch durch Fehler: " + (e && e.message ? e.message : e));
     notify("Fehler: " + (e && e.message ? e.message : e) + " " + lpSummary());
+    return false;
   } finally {
     clearInterval(keepAlive);
     endBatch();
   }
+}
+
+
+// ---------- juicygay.com: Galerien in voller Größe ----------
+
+const jgFolder = (title, id) => "JuicyGay/" + sanitize((title || "Galerie").slice(0, 120) + (id ? ` [${id}]` : ""));
+const JG_CFG = { name: "JuicyGay", site: "juicygay", folder: jgFolder, fetchFn: "__jgFetchGallery" };
+async function jgInject(target) {
+  await chrome.scripting.executeScript({ target, files: ["jg.js"] });
+}
+
+// Rechtsklick auf ein Bild (Galerieseite) bzw. eine Kachel (Übersicht -> ganze Galerie)
+async function jgHandleImage(info, tab) {
+  try {
+    const target = { tabId: tab.id, frameIds: [info.frameId || 0] };
+    await jgInject(target);
+    const r = await run(target, "__jgResolve", { srcUrl: info.srcUrl || null, linkUrl: info.linkUrl || null });
+    if (r.item) {
+      const ok = await lpSave(r.item, jgFolder(r.title, JGP.galleryId(tab.url)), false);
+      if (!ok) notify("Bild konnte nicht geladen werden.");
+      return;
+    }
+    if (r.gallery) return acRun(tab, target, [r.gallery], "Galerie", JG_CFG);
+    if (r.external) throw new Error("Diese Kachel führt auf eine fremde Seite, nicht auf eine Galerie von juicygay.com.");
+    throw new Error("Kein Bild und keine Galerie unter dem Mauszeiger gefunden.");
+  } catch (e) {
+    notify("Fehler: " + (e && e.message ? e.message : e));
+  }
+}
+
+// Galerieseite: alle Bilder. Übersicht: alle Galerien dieser Seite.
+// allPages (Klick aufs Symbol auf /archives/<N>/): Archivseiten N, N+1, … bis zur ersten leeren Seite.
+async function jgHandlePage(info, tab, allPages) {
+  if (batch) { notify("Es läuft bereits ein Stapel-Download."); return; }
+  const target = { tabId: tab.id, frameIds: [info.frameId || 0] };
+  try {
+    await jgInject(target);
+    const page = await run(target, "__jgCollectPage", {});
+    if (page.isGallery) {
+      if (!page.items.length) { notify("Keine Bilder in dieser Galerie gefunden."); return; }
+      return acRun(tab, target, [{ id: JGP.galleryId(tab.url), url: tab.url, title: page.title, items: page.items }], "Galerie", JG_CFG);
+    }
+    const arch = JGP.archivePage(tab.url);
+    if (allPages && arch) return jgArchive(tab, target, arch, page.galleries);
+    if (!page.galleries.length) { notify("Keine Galerien von juicygay.com auf dieser Seite gefunden."); return; }
+    return acRun(tab, target, page.galleries, "Übersicht", JG_CFG);
+  } catch (e) {
+    notify("Fehler: " + (e && e.message ? e.message : e));
+  }
+}
+
+// Archiv ab Seite start durchlaufen. Merkt sich die erreichte Seite (Fortsetzen nach Abbruch).
+async function jgArchive(tab, target, start, firstList) {
+  const key = "jgresume:archives";
+  const saved = (await chrome.storage.local.get(key))[key];
+  let from = start;
+  if (saved && saved.page > start && saved.start === start) from = saved.page;
+  const origin = new URL(tab.url).origin;
+  const seen = new Set();
+  async function* pages() {
+    let empty = 0;
+    for (let p = from; p < from + 2000; p++) {
+      let list = p === start ? firstList : null;
+      for (let attempt = 1; !list && attempt <= 3 && !(batch && batch.cancel); attempt++) {
+        const r = await withTimeout(run(target, "__jgFetchList", { url: `${origin}/archives/${p}/` }), 20000, "Archivseite").catch((e) => ({ galleries: [], error: e.message }));
+        if (r.galleries.length || r.status === 404 || (!r.status && !r.error)) { list = r.galleries; break; }
+        log(`Archivseite ${p}, Versuch ${attempt}: ` + (r.status ? `HTTP ${r.status}` : r.error));
+        await sleep(r.status === 429 ? 15000 : 2000);
+      }
+      if (batch && batch.cancel) return;
+      list = list || [];
+      const fresh = list.filter((g) => !seen.has(g.id) && seen.add(g.id));
+      log(`Archivseite ${p}: ${list.length} Galerien, ${fresh.length} neu`);
+      if (!list.length) { if (++empty >= 2) return; continue; } // Ende: 2 leere Seiten in Folge
+      empty = 0;
+      await chrome.storage.local.set({ [key]: { start, page: p, at: Date.now() } });
+      for (const g of fresh) yield g;
+    }
+  }
+  if (from > start) notify(`Setze Archiv bei Seite ${from} fort (letzter Lauf wurde dort abgebrochen).`);
+  const done = await acRun(tab, target, pages(), `Archiv ab Seite ${from}`, JG_CFG);
+  if (done) await chrome.storage.local.remove(key);
 }
